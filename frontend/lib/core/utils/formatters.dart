@@ -46,8 +46,7 @@ class AppValidators {
     if (value == null || value.trim().isEmpty) {
       return 'Email wajib diisi.';
     }
-    final regex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!regex.hasMatch(value.trim())) {
+    if (!_isValidEmail(value.trim())) {
       return 'Format email tidak valid.';
     }
     return null;
@@ -58,7 +57,7 @@ class AppValidators {
       return '$label wajib diisi.';
     }
     final digits = value.trim();
-    if (!RegExp(r'^\d{16}$').hasMatch(digits)) {
+    if (digits.length != 16 || !_isAsciiDigitsOnly(digits)) {
       return '$label harus terdiri dari tepat 16 digit angka.';
     }
     return null;
@@ -77,10 +76,33 @@ class AppValidators {
     if (trimmed.length > 10) {
       return 'Kode Pos maksimal 10 karakter.';
     }
-    if (!RegExp(r'^\d+$').hasMatch(trimmed)) {
+    if (!_isAsciiDigitsOnly(trimmed)) {
       return 'Kode Pos hanya boleh berisi angka.';
     }
     return null;
+  }
+
+  static bool _isAsciiDigitsOnly(String input) {
+    if (input.isEmpty) return false;
+    for (final codeUnit in input.codeUnits) {
+      if (codeUnit < 48 || codeUnit > 57) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool _isValidEmail(String input) {
+    for (final codeUnit in input.codeUnits) {
+      if (codeUnit <= 32) return false;
+    }
+    final parts = input.split('@');
+    if (parts.length != 2) return false;
+    final local = parts[0];
+    final domain = parts[1];
+    if (local.isEmpty || domain.isEmpty) return false;
+    final dotIndex = domain.indexOf('.');
+    return dotIndex > 0 && dotIndex < domain.length - 1;
   }
 
   static String? serverUrl(String? value) {

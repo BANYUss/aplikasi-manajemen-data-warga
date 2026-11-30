@@ -67,7 +67,6 @@ class AppTheme {
       onError: Colors.white,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
-      outline: AppColors.border,
     );
 
     return ThemeData(

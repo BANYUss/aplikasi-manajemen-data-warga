@@ -7,9 +7,10 @@ import 'api_exception.dart';
 
 class ApiClient {
   ApiClient({
-    required this._prefs,
-    this._onUnauthorized,
-  }) {
+    required SharedPreferences prefs,
+    VoidCallback? onUnauthorized,
+  })  : _prefs = prefs,
+        _onUnauthorized = onUnauthorized {
     _dio = Dio(
       BaseOptions(
         baseUrl: currentBaseUrl,

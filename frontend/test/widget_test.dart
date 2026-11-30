@@ -24,7 +24,7 @@ void main() {
     expect(find.text('URL Server'), findsOneWidget);
   });
 
-  test('Validator Nomor KK mewajibkan tepat 16 digit angka', () {
+  test('Validator Nomor KK, email, dan kode pos bekerja sesuai aturan', () {
     expect(AppValidators.exact16Digits('', 'Nomor KK'), isNotNull);
     expect(AppValidators.exact16Digits('31750001', 'Nomor KK'), isNotNull);
     expect(
@@ -35,5 +35,14 @@ void main() {
       AppValidators.exact16Digits('3175000000000001', 'Nomor KK'),
       isNull,
     );
+
+    expect(AppValidators.email(''), isNotNull);
+    expect(AppValidators.email('invalid-email'), isNotNull);
+    expect(AppValidators.email('admin@efea'), isNotNull);
+    expect(AppValidators.email('admin@efea.test'), isNull);
+
+    expect(AppValidators.optionalPostalCode(''), isNull);
+    expect(AppValidators.optionalPostalCode('13110'), isNull);
+    expect(AppValidators.optionalPostalCode('1311A'), isNotNull);
   });
 }

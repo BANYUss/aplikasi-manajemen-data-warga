@@ -17,10 +17,12 @@ enum AuthStatus {
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
-    required this._authService,
-    required this._apiClient,
-    required this._prefs,
-  }) {
+    required AuthService authService,
+    required ApiClient apiClient,
+    required SharedPreferences prefs,
+  })  : _authService = authService,
+        _apiClient = apiClient,
+        _prefs = prefs {
     _apiClient.setUnauthorizedHandler(handleSessionExpired);
   }
 

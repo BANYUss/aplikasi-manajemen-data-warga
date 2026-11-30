@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware('role:admin');
 
     // Data Warga (Transactional Data)
+    Route::get('/warga/export/pdf', [WargaController::class, 'exportPdf']);
     Route::get('/warga', [WargaController::class, 'index']);
     Route::post('/warga', [WargaController::class, 'store']);
     Route::get('/warga/{warga}', [WargaController::class, 'show']);

@@ -65,6 +65,35 @@ class KartuKeluargaService {
     return PaginatedKartuKeluargaResult(items: items, meta: meta);
   }
 
+  Future<List<KartuKeluargaModel>> getAll({String search = ''}) async {
+    final queryParams = <String, dynamic>{'all': 'true'};
+    if (search.trim().isNotEmpty) {
+      queryParams['search'] = search.trim();
+    }
+
+    final response = await _apiClient.get(
+      '/kartu-keluarga',
+      queryParameters: queryParams,
+    );
+
+    final body = response.data;
+    if (body is! Map<String, dynamic>) {
+      throw const ApiException(
+        message: 'Format respons daftar seluruh Kartu Keluarga tidak valid.',
+      );
+    }
+
+    final rawData = body['data'];
+    if (rawData is! List) {
+      return const [];
+    }
+
+    return rawData
+        .whereType<Map<String, dynamic>>()
+        .map(KartuKeluargaModel.fromJson)
+        .toList();
+  }
+
   Future<KartuKeluargaModel> getDetail(int id) async {
     final response = await _apiClient.get('/kartu-keluarga/$id');
     final body = response.data;

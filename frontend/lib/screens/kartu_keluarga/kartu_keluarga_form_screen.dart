@@ -7,6 +7,7 @@ import '../../core/utils/formatters.dart';
 import '../../models/kartu_keluarga_model.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/kartu_keluarga_provider.dart';
+import '../../providers/warga_provider.dart';
 import '../../widgets/app_card.dart';
 
 class KartuKeluargaCreateScreen extends StatelessWidget {
@@ -149,6 +150,7 @@ class _KartuKeluargaFormScaffoldState
 
     final kkProvider = context.read<KartuKeluargaProvider>();
     final dashboardProvider = context.read<DashboardProvider>();
+    final wargaProvider = context.read<WargaProvider>();
 
     final result = _isEdit
         ? await kkProvider.update(widget.initialData!.id, payload)
@@ -158,6 +160,10 @@ class _KartuKeluargaFormScaffoldState
 
     if (result.success) {
       dashboardProvider.fetchSummary(silent: true);
+      if (_isEdit) {
+        wargaProvider.fetchList(refresh: true);
+        wargaProvider.refreshSelectedDetailIfLoaded();
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

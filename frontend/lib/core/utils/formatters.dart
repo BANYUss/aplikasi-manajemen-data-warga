@@ -25,6 +25,10 @@ class AppFormatters {
     return DateFormat('dd/MM/yyyy').format(parsed);
   }
 
+  static String formatIsoDate(DateTime date) {
+    return DateFormat('yyyy-MM-dd').format(date);
+  }
+
   static String formatRtRw(String rt, String rw) {
     final cleanRt = rt.trim();
     final cleanRw = rw.trim();
@@ -78,6 +82,15 @@ class AppValidators {
     }
     if (!_isAsciiDigitsOnly(trimmed)) {
       return 'Kode Pos hanya boleh berisi angka.';
+    }
+    return null;
+  }
+
+  static String? optionalPhone(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final trimmed = value.trim();
+    if (trimmed.length > 20) {
+      return 'Nomor telepon maksimal 20 karakter.';
     }
     return null;
   }

@@ -8,11 +8,13 @@ import 'core/theme/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/dashboard_provider.dart';
 import 'providers/kartu_keluarga_provider.dart';
+import 'providers/warga_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'services/auth_service.dart';
 import 'services/dashboard_service.dart';
 import 'services/kartu_keluarga_service.dart';
+import 'services/warga_service.dart';
 import 'widgets/state_views.dart';
 
 Future<void> main() async {
@@ -40,6 +42,7 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
   late final AuthProvider _authProvider;
   late final DashboardProvider _dashboardProvider;
   late final KartuKeluargaProvider _kartuKeluargaProvider;
+  late final WargaProvider _wargaProvider;
 
   @override
   void initState() {
@@ -53,6 +56,7 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
     _dashboardProvider = DashboardProvider(DashboardService(_apiClient));
     _kartuKeluargaProvider =
         KartuKeluargaProvider(KartuKeluargaService(_apiClient));
+    _wargaProvider = WargaProvider(WargaService(_apiClient));
 
     _apiClient.setUnauthorizedHandler(_handleUnauthorized);
     _authProvider.initialize();
@@ -62,6 +66,7 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
     _authProvider.handleSessionExpired();
     _dashboardProvider.reset();
     _kartuKeluargaProvider.reset();
+    _wargaProvider.reset();
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
   }
 
@@ -70,6 +75,7 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
     _authProvider.dispose();
     _dashboardProvider.dispose();
     _kartuKeluargaProvider.dispose();
+    _wargaProvider.dispose();
     super.dispose();
   }
 
@@ -83,6 +89,9 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
         ),
         ChangeNotifierProvider<KartuKeluargaProvider>.value(
           value: _kartuKeluargaProvider,
+        ),
+        ChangeNotifierProvider<WargaProvider>.value(
+          value: _wargaProvider,
         ),
       ],
       child: MaterialApp(

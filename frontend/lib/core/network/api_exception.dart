@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
@@ -37,7 +39,19 @@ class ApiException implements Exception {
     }
 
     final statusCode = e.response?.statusCode;
-    final body = e.response?.data;
+    dynamic body = e.response?.data;
+
+    if (body is List<int>) {
+      try {
+        final decodedText = utf8.decode(body, allowMalformed: true);
+        final decodedJson = jsonDecode(decodedText);
+        if (decodedJson is Map<String, dynamic>) {
+          body = decodedJson;
+        }
+      } catch (_) {
+        // Ignore if bytes response is not JSON.
+      }
+    }
 
     if (body is Map<String, dynamic>) {
       final rawMessage = body['message']?.toString();

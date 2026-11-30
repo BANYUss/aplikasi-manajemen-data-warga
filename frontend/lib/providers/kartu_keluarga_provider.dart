@@ -133,6 +133,22 @@ class KartuKeluargaProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> refreshSelectedDetailIfLoaded() async {
+    final currentId = _selectedDetail?.id;
+    if (currentId == null) return;
+    try {
+      _selectedDetail = await _service.getDetail(currentId);
+      _detailErrorMessage = null;
+      notifyListeners();
+    } catch (_) {
+      // Keep current detail if silent refresh fails.
+    }
+  }
+
+  Future<List<KartuKeluargaModel>> fetchAllOptions({String search = ''}) async {
+    return _service.getAll(search: search);
+  }
+
   Future<KartuKeluargaActionResult> create(KartuKeluargaPayload payload) async {
     _isSubmitting = true;
     notifyListeners();

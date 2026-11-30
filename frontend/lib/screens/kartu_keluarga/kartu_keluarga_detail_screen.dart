@@ -7,10 +7,13 @@ import '../../models/warga_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/kartu_keluarga_provider.dart';
+import '../../providers/warga_provider.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_badge.dart';
+import '../../widgets/warga_avatar.dart';
+import '../warga/warga_detail_screen.dart';
 import 'kartu_keluarga_form_screen.dart';
 
 class KartuKeluargaDetailScreen extends StatefulWidget {
@@ -67,12 +70,14 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
 
     final kkProvider = context.read<KartuKeluargaProvider>();
     final dashboardProvider = context.read<DashboardProvider>();
+    final wargaProvider = context.read<WargaProvider>();
     final result = await kkProvider.delete(kk.id);
 
     if (!mounted) return;
 
     if (result.success) {
       dashboardProvider.fetchSummary(silent: true);
+      wargaProvider.fetchList(refresh: true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -100,6 +105,22 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
           ],
         ),
       );
+    }
+  }
+
+  Future<void> _openWargaDetail(WargaModel warga) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => WargaDetailScreen(
+          wargaId: warga.id,
+          initialSummary: warga,
+        ),
+      ),
+    );
+    if (mounted) {
+      await context
+          .read<KartuKeluargaProvider>()
+          .fetchDetail(widget.kartuKeluargaId);
     }
   }
 
@@ -349,7 +370,10 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
             ...detail.wargas.map(
               (warga) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _MemberCard(warga: warga),
+                child: _MemberCard(
+                  warga: warga,
+                  onTap: () => _openWargaDetail(warga),
+                ),
               ),
             ),
         ],
@@ -405,15 +429,20 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _MemberCard extends StatelessWidget {
-  const _MemberCard({required this.warga});
+  const _MemberCard({
+    required this.warga,
+    required this.onTap,
+  });
 
   final WargaModel warga;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,6 +450,13 @@ class _MemberCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              WargaAvatar(
+                name: warga.namaLengkap,
+                imageUrl: warga.fotoProfilUrl,
+                size: 40,
+                borderRadius: 9,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,6 +479,15 @@ class _MemberCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               StatusBadge.wargaStatus(warga.statusWarga),
+              const SizedBox(width: 4),
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),

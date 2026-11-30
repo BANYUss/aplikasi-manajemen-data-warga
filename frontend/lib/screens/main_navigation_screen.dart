@@ -5,11 +5,12 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/kartu_keluarga_provider.dart';
+import '../../providers/warga_provider.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/status_badge.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'kartu_keluarga/kartu_keluarga_list_screen.dart';
-import 'warga/warga_placeholder_screen.dart';
+import 'warga/warga_list_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -34,6 +35,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       if (!mounted) return;
       context.read<DashboardProvider>().fetchSummary();
       context.read<KartuKeluargaProvider>().fetchList();
+      context.read<WargaProvider>().fetchList();
     });
   }
 
@@ -51,10 +53,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final auth = context.read<AuthProvider>();
     final dashboard = context.read<DashboardProvider>();
     final kk = context.read<KartuKeluargaProvider>();
+    final warga = context.read<WargaProvider>();
 
     await auth.logout();
     dashboard.reset();
     kk.reset();
+    warga.reset();
   }
 
   @override
@@ -102,7 +106,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         children: const [
           DashboardScreen(),
           KartuKeluargaListScreen(),
-          WargaPlaceholderScreen(),
+          WargaListScreen(),
         ],
       ),
       bottomNavigationBar: Container(

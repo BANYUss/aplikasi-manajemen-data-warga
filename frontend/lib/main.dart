@@ -37,7 +37,10 @@ class ManajemenDataWargaApp extends StatefulWidget {
 
 class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
 
+  late final ThemeData _lightTheme;
   late final ApiClient _apiClient;
   late final AuthProvider _authProvider;
   late final DashboardProvider _dashboardProvider;
@@ -47,6 +50,7 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
   @override
   void initState() {
     super.initState();
+    _lightTheme = AppTheme.lightTheme;
     _apiClient = ApiClient(prefs: widget.prefs);
     _authProvider = AuthProvider(
       authService: AuthService(_apiClient),
@@ -67,7 +71,12 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
     _dashboardProvider.reset();
     _kartuKeluargaProvider.reset();
     _wargaProvider.reset();
-    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigator = _navigatorKey.currentState;
+      if (navigator != null && navigator.canPop()) {
+        navigator.popUntil((route) => route.isFirst);
+      }
+    });
   }
 
   @override
@@ -96,9 +105,10 @@ class _ManajemenDataWargaAppState extends State<ManajemenDataWargaApp> {
       ],
       child: MaterialApp(
         navigatorKey: _navigatorKey,
+        scaffoldMessengerKey: _scaffoldMessengerKey,
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
+        theme: _lightTheme,
         home: const _AuthGate(),
       ),
     );

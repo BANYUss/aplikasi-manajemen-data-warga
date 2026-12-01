@@ -87,23 +87,10 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
       );
       Navigator.of(context).pop(true);
     } else {
-      await showDialog<void>(
+      await showInfoDialog(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Penghapusan Ditolak'),
-          content: Text(
-            result.message ?? 'Kartu Keluarga tidak dapat dihapus.',
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(0, 42),
-              ),
-              child: const Text('Mengerti'),
-            ),
-          ],
-        ),
+        title: 'Penghapusan Ditolak',
+        message: result.message ?? 'Kartu Keluarga tidak dapat dihapus.',
       );
     }
   }

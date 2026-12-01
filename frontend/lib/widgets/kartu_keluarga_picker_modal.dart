@@ -22,6 +22,7 @@ Future<KartuKeluargaPickerResult?> showKartuKeluargaPickerModal({
   String title = 'Pilih Kartu Keluarga',
   bool allowClear = false,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<KartuKeluargaPickerResult>(
     context: context,
     isScrollControlled: true,
@@ -30,7 +31,7 @@ Future<KartuKeluargaPickerResult?> showKartuKeluargaPickerModal({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
-    builder: (ctx) => _KartuKeluargaPickerSheet(
+    builder: (_) => _KartuKeluargaPickerSheet(
       options: options,
       selectedId: selectedId,
       title: title,
@@ -60,11 +61,19 @@ class _KartuKeluargaPickerSheet extends StatefulWidget {
 class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
   final _searchController = TextEditingController();
   String _query = '';
+  bool _isClosing = false;
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _closeWithResult([KartuKeluargaPickerResult? result]) {
+    if (_isClosing) return;
+    _isClosing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop(result);
   }
 
   List<KartuKeluargaModel> get _filteredOptions {
@@ -115,7 +124,7 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => _closeWithResult(),
                   tooltip: 'Tutup',
                   icon: const Icon(Icons.close, size: 20),
                 ),
@@ -183,7 +192,7 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
                       if (widget.allowClear && index == 0) {
                         final isAllSelected = widget.selectedId == null;
                         return AppCard(
-                          onTap: () => Navigator.of(context).pop(
+                          onTap: () => _closeWithResult(
                             const KartuKeluargaPickerResult(cleared: true),
                           ),
                           padding: const EdgeInsets.symmetric(
@@ -232,7 +241,7 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
                       final isSelected = kk.id == widget.selectedId;
 
                       return AppCard(
-                        onTap: () => Navigator.of(context).pop(
+                        onTap: () => _closeWithResult(
                           KartuKeluargaPickerResult(
                             cleared: false,
                             selected: kk,

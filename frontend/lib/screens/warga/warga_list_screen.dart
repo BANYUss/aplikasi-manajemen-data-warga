@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -184,61 +183,26 @@ class _WargaListScreenState extends State<WargaListScreen> {
     required String? currentValue,
     required String allLabel,
   }) {
+    FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 10),
-                _SheetOptionTile(
-                  label: allLabel,
-                  isSelected: currentValue == null || currentValue.isEmpty,
-                  onTap: () => Navigator.of(ctx).pop(''),
-                ),
-                const SizedBox(height: 6),
-                ...options.map(
-                  (opt) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: _SheetOptionTile(
-                      label: opt,
-                      isSelected: currentValue == opt,
-                      onTap: () => Navigator.of(ctx).pop(opt),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => _SimpleOptionSheet(
+        title: title,
+        options: options,
+        currentValue: currentValue,
+        allLabel: allLabel,
+      ),
     );
   }
 
   Future<void> _handleExportPdf() async {
     final wargaProvider = context.read<WargaProvider>();
     if (wargaProvider.isExportingPdf) return;
+    FocusManager.instance.primaryFocus?.unfocus();
 
     try {
       final bytes = await wargaProvider.exportPdf();
@@ -248,14 +212,47 @@ class _WargaListScreenState extends State<WargaListScreen> {
       final filename = 'laporan-data-warga-$timestamp.pdf';
       final filterSummary = wargaProvider.activeFilterSummary;
 
-      await _showPdfExportSheet(
-        bytes: bytes,
+      final action = await _showPdfExportSheet(
         filename: filename,
         filterSummary: filterSummary,
       );
+
+      if (!mounted || action == null) return;
+
+      if (action == _PdfExportAction.preview) {
+        try {
+          await Printing.layoutPdf(
+            name: filename,
+            onLayout: (_) async => bytes,
+          );
+        } catch (_) {
+          if (!mounted) return;
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(
+              backgroundColor: AppColors.danger,
+              content: Text('Gagal membuka pratinjau PDF.'),
+            ),
+          );
+        }
+      } else if (action == _PdfExportAction.share) {
+        try {
+          await Printing.sharePdf(
+            bytes: bytes,
+            filename: filename,
+          );
+        } catch (_) {
+          if (!mounted) return;
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(
+              backgroundColor: AppColors.danger,
+              content: Text('Gagal membagikan file PDF.'),
+            ),
+          );
+        }
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           backgroundColor: AppColors.danger,
           content: Text(e.message),
@@ -263,7 +260,7 @@ class _WargaListScreenState extends State<WargaListScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
           backgroundColor: AppColors.danger,
           content: Text('Gagal mengunduh laporan PDF data warga.'),
@@ -272,149 +269,21 @@ class _WargaListScreenState extends State<WargaListScreen> {
     }
   }
 
-  Future<void> _showPdfExportSheet({
-    required Uint8List bytes,
+  Future<_PdfExportAction?> _showPdfExportSheet({
     required String filename,
     required String filterSummary,
-  }) async {
-    await showModalBottomSheet<void>(
+  }) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    return showModalBottomSheet<_PdfExportAction>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryMuted,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.primarySoft),
-                      ),
-                      child: const Icon(
-                        Icons.picture_as_pdf_outlined,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Laporan PDF Siap',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            filename,
-                            style: AppTheme.tabularStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.canvas,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    'Cakupan Filter: $filterSummary',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      Navigator.of(ctx).pop();
-                      try {
-                        await Printing.layoutPdf(
-                          name: filename,
-                          onLayout: (_) async => bytes,
-                        );
-                      } catch (_) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            backgroundColor: AppColors.danger,
-                            content: Text('Gagal membuka pratinjau PDF.'),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.preview_outlined, size: 18),
-                    label: const Text('Pratinjau & Simpan PDF'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      Navigator.of(ctx).pop();
-                      try {
-                        await Printing.sharePdf(
-                          bytes: bytes,
-                          filename: filename,
-                        );
-                      } catch (_) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            backgroundColor: AppColors.danger,
-                            content: Text('Gagal membagikan file PDF.'),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Bagikan File PDF'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => _PdfExportSheet(
+        filename: filename,
+        filterSummary: filterSummary,
+      ),
     );
   }
 
@@ -1038,6 +907,211 @@ class _LoadMoreFooter extends StatelessWidget {
         child: OutlinedButton(
           onPressed: onLoadMore,
           child: const Text('Muat Lebih Banyak'),
+        ),
+      ),
+    );
+  }
+}
+
+enum _PdfExportAction {
+  preview,
+  share,
+}
+
+class _SimpleOptionSheet extends StatefulWidget {
+  const _SimpleOptionSheet({
+    required this.title,
+    required this.options,
+    required this.currentValue,
+    required this.allLabel,
+  });
+
+  final String title;
+  final List<String> options;
+  final String? currentValue;
+  final String allLabel;
+
+  @override
+  State<_SimpleOptionSheet> createState() => _SimpleOptionSheetState();
+}
+
+class _SimpleOptionSheetState extends State<_SimpleOptionSheet> {
+  bool _isClosing = false;
+
+  void _select(String value) {
+    if (_isClosing) return;
+    _isClosing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(widget.title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 10),
+            _SheetOptionTile(
+              label: widget.allLabel,
+              isSelected:
+                  widget.currentValue == null || widget.currentValue!.isEmpty,
+              onTap: () => _select(''),
+            ),
+            const SizedBox(height: 6),
+            ...widget.options.map(
+              (opt) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _SheetOptionTile(
+                  label: opt,
+                  isSelected: widget.currentValue == opt,
+                  onTap: () => _select(opt),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PdfExportSheet extends StatefulWidget {
+  const _PdfExportSheet({
+    required this.filename,
+    required this.filterSummary,
+  });
+
+  final String filename;
+  final String filterSummary;
+
+  @override
+  State<_PdfExportSheet> createState() => _PdfExportSheetState();
+}
+
+class _PdfExportSheetState extends State<_PdfExportSheet> {
+  bool _isClosing = false;
+
+  void _selectAction(_PdfExportAction action) {
+    if (_isClosing) return;
+    _isClosing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop(action);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryMuted,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.primarySoft),
+                  ),
+                  child: const Icon(
+                    Icons.picture_as_pdf_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Laporan PDF Siap',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.filename,
+                        style: AppTheme.tabularStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                'Cakupan Filter: ${widget.filterSummary}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _selectAction(_PdfExportAction.preview),
+                icon: const Icon(Icons.preview_outlined, size: 18),
+                label: const Text('Pratinjau & Simpan PDF'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _selectAction(_PdfExportAction.share),
+                icon: const Icon(Icons.share_outlined, size: 18),
+                label: const Text('Bagikan File PDF'),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -20,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isServerUrlDialogOpen = false;
 
   @override
   void dispose() {
@@ -47,19 +48,30 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openServerUrlDialog() async {
-    final auth = context.read<AuthProvider>();
-    final updatedUrl = await showServerUrlDialog(
-      context: context,
-      currentUrl: auth.serverUrl,
-    );
+    if (_isServerUrlDialogOpen) return;
+    _isServerUrlDialogOpen = true;
+    FocusManager.instance.primaryFocus?.unfocus();
 
-    if (updatedUrl != null && mounted) {
+    try {
+      final auth = context.read<AuthProvider>();
+      final updatedUrl = await showServerUrlDialog(
+        context: context,
+        currentUrl: auth.serverUrl,
+      );
+
+      if (!mounted || updatedUrl == null) return;
+
       await auth.updateServerUrl(updatedUrl);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return;
+
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger
+        ?..clearSnackBars()
+        ..showSnackBar(
           SnackBar(content: Text('URL Server disimpan: ${auth.serverUrl}')),
         );
-      }
+    } finally {
+      _isServerUrlDialogOpen = false;
     }
   }
 

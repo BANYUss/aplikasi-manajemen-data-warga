@@ -13,8 +13,8 @@ class WargaResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'kartu_keluarga_id' => $this->kartu_keluarga_id,
+            'id' => (int) $this->id,
+            'kartu_keluarga_id' => (int) $this->kartu_keluarga_id,
             'nik' => $this->nik,
             'nama_lengkap' => $this->nama_lengkap,
             'hubungan_keluarga' => $this->hubungan_keluarga,

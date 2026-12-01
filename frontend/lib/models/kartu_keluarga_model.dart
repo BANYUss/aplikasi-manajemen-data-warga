@@ -1,3 +1,4 @@
+import '../core/utils/json_parsers.dart';
 import 'warga_model.dart';
 
 class KartuKeluargaModel {
@@ -52,15 +53,16 @@ class KartuKeluargaModel {
     final rawWargas = json['wargas'];
     final parsedWargas = rawWargas is List
         ? rawWargas
+            .map(JsonParsers.asMap)
             .whereType<Map<String, dynamic>>()
             .map(WargaModel.fromJson)
             .toList()
         : const <WargaModel>[];
 
-    final rawCount = (json['jumlah_anggota'] as num?)?.toInt();
+    final rawCount = JsonParsers.parseNullableInt(json['jumlah_anggota']);
 
     return KartuKeluargaModel(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: JsonParsers.parseInt(json['id']),
       nomorKk: json['nomor_kk']?.toString() ?? '',
       namaKepalaKeluarga: json['nama_kepala_keluarga']?.toString() ?? '',
       alamat: json['alamat']?.toString() ?? '',

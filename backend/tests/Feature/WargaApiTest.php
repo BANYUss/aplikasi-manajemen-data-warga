@@ -6,6 +6,8 @@ use App\Models\KartuKeluarga;
 use App\Models\User;
 use App\Models\Warga;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -146,5 +148,61 @@ class WargaApiTest extends TestCase
         ]))->assertStatus(422)
             ->assertJsonPath('status', false)
             ->assertJsonStructure(['status', 'message', 'data' => ['nik']]);
+    }
+
+    public function test_create_dan_update_warga_multipart_dengan_foto_profil_mengembalikan_tipe_konsisten(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+
+        $kk1 = $this->createKk('3175000000000204', 'Kepala Multipart Satu');
+        $kk2 = $this->createKk('3175000000000205', 'Kepala Multipart Dua');
+
+        // Simulasikan multipart/form-data dari Flutter (kartu_keluarga_id dikirim sebagai string)
+        $photo1 = UploadedFile::fake()->create('profil1.jpg', 120, 'image/jpeg');
+        $createResponse = $this->post('/api/warga', $this->sampleWargaPayload($kk1->id, [
+            'kartu_keluarga_id' => (string) $kk1->id,
+            'nik' => '3175000000003020',
+            'foto_profil' => $photo1,
+        ]), ['Accept' => 'application/json']);
+
+        $createResponse->assertStatus(201)
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.nik', '3175000000003020')
+            ->assertJsonPath('data.kartu_keluarga.nomor_kk', '3175000000000204');
+
+        $this->assertIsInt($createResponse->json('data.id'));
+        $this->assertSame($kk1->id, $createResponse->json('data.kartu_keluarga_id'));
+        $this->assertSame($kk1->id, $createResponse->json('data.kartu_keluarga.id'));
+
+        $storedPhoto1 = $createResponse->json('data.foto_profil');
+        $this->assertNotEmpty($storedPhoto1);
+        $this->assertStringContainsString($storedPhoto1, (string) $createResponse->json('data.foto_profil_url'));
+        Storage::disk('public')->assertExists($storedPhoto1);
+
+        $wargaId = $createResponse->json('data.id');
+
+        // Update multipart dengan _method=PUT, pindah KK, dan ganti foto profil
+        $photo2 = UploadedFile::fake()->create('profil2.png', 150, 'image/png');
+        $updateResponse = $this->post("/api/warga/{$wargaId}", $this->sampleWargaPayload($kk2->id, [
+            '_method' => 'PUT',
+            'kartu_keluarga_id' => (string) $kk2->id,
+            'nik' => '3175000000003020',
+            'nama_lengkap' => 'Dewi Multipart Updated',
+            'foto_profil' => $photo2,
+        ]), ['Accept' => 'application/json']);
+
+        $updateResponse->assertStatus(200)
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.nama_lengkap', 'Dewi Multipart Updated')
+            ->assertJsonPath('data.kartu_keluarga.nomor_kk', '3175000000000205');
+
+        $this->assertSame($kk2->id, $updateResponse->json('data.kartu_keluarga_id'));
+
+        $storedPhoto2 = $updateResponse->json('data.foto_profil');
+        $this->assertNotEmpty($storedPhoto2);
+        $this->assertNotSame($storedPhoto1, $storedPhoto2);
+        Storage::disk('public')->assertMissing($storedPhoto1);
+        Storage::disk('public')->assertExists($storedPhoto2);
     }
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/utils/formatters.dart';
+import '../core/utils/json_parsers.dart';
 import 'kartu_keluarga_model.dart';
 
 class WargaModel {
@@ -64,14 +65,13 @@ class WargaModel {
   String get tanggalMasukFormatted => AppFormatters.formatDate(tanggalMasuk);
 
   factory WargaModel.fromJson(Map<String, dynamic> json) {
-    final rawKk = json['kartu_keluarga'];
-    final parsedKk = rawKk is Map<String, dynamic>
-        ? KartuKeluargaModel.fromJson(rawKk)
-        : null;
+    final parsedKkMap = JsonParsers.asMap(json['kartu_keluarga']);
+    final parsedKk =
+        parsedKkMap != null ? KartuKeluargaModel.fromJson(parsedKkMap) : null;
 
     return WargaModel(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      kartuKeluargaId: (json['kartu_keluarga_id'] as num?)?.toInt() ?? 0,
+      id: JsonParsers.parseInt(json['id']),
+      kartuKeluargaId: JsonParsers.parseInt(json['kartu_keluarga_id']),
       nik: json['nik']?.toString() ?? '',
       namaLengkap: json['nama_lengkap']?.toString() ?? '',
       hubunganKeluarga: json['hubungan_keluarga']?.toString() ?? '',

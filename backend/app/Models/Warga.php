@@ -39,6 +39,7 @@ class Warga extends Model
     protected function casts(): array
     {
         return [
+            'kartu_keluarga_id' => 'integer',
             'tanggal_lahir' => 'date',
             'tanggal_masuk' => 'date',
         ];

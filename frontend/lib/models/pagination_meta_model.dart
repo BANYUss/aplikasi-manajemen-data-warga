@@ -1,3 +1,5 @@
+import '../core/utils/json_parsers.dart';
+
 class PaginationMetaModel {
   const PaginationMetaModel({
     required this.currentPage,
@@ -19,12 +21,12 @@ class PaginationMetaModel {
 
   factory PaginationMetaModel.fromJson(Map<String, dynamic> json) {
     return PaginationMetaModel(
-      currentPage: (json['current_page'] as num?)?.toInt() ?? 1,
-      lastPage: (json['last_page'] as num?)?.toInt() ?? 1,
-      perPage: (json['per_page'] as num?)?.toInt() ?? 10,
-      total: (json['total'] as num?)?.toInt() ?? 0,
-      from: (json['from'] as num?)?.toInt(),
-      to: (json['to'] as num?)?.toInt(),
+      currentPage: JsonParsers.parseInt(json['current_page'], fallback: 1),
+      lastPage: JsonParsers.parseInt(json['last_page'], fallback: 1),
+      perPage: JsonParsers.parseInt(json['per_page'], fallback: 10),
+      total: JsonParsers.parseInt(json['total']),
+      from: JsonParsers.parseNullableInt(json['from']),
+      to: JsonParsers.parseNullableInt(json['to']),
     );
   }
 }

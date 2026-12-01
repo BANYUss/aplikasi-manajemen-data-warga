@@ -1,3 +1,5 @@
+import '../core/utils/json_parsers.dart';
+
 class UserModel {
   const UserModel({
     required this.id,
@@ -18,7 +20,7 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: JsonParsers.parseInt(json['id']),
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       role: json['role']?.toString() ?? 'petugas',

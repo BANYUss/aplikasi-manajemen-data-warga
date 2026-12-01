@@ -370,7 +370,10 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
   }
 
   Future<void> _handleSubmit() async {
-    FocusScope.of(context).unfocus();
+    final wargaProvider = context.read<WargaProvider>();
+    if (wargaProvider.isSubmitting) return;
+
+    FocusManager.instance.primaryFocus?.unfocus();
 
     setState(() {
       _serverFieldErrors = {};
@@ -383,7 +386,7 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
     final formValid = _formKey.currentState?.validate() ?? false;
     if (!formValid || _selectedKk == null) {
       if (_selectedKk == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           const SnackBar(
             content: Text('Pilih Kartu Keluarga terlebih dahulu.'),
           ),
@@ -414,7 +417,6 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
       fotoProfilPath: _pickedPhotoPath,
     );
 
-    final wargaProvider = context.read<WargaProvider>();
     final dashboardProvider = context.read<DashboardProvider>();
     final kkProvider = context.read<KartuKeluargaProvider>();
 
@@ -425,20 +427,23 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
     if (!mounted) return;
 
     if (result.success) {
+      // Refresh modul terkait secara non-blocking agar kegagalan sekunder tidak membatalkan status sukses.
       dashboardProvider.fetchSummary(silent: true);
       kkProvider.fetchList(refresh: true);
       kkProvider.refreshSelectedDetailIfLoaded();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result.message ??
-                (_isEdit
-                    ? 'Data warga berhasil diperbarui.'
-                    : 'Data warga berhasil ditambahkan.'),
+      ScaffoldMessenger.maybeOf(context)
+        ?..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              result.message ??
+                  (_isEdit
+                      ? 'Data warga berhasil diperbarui.'
+                      : 'Data warga berhasil ditambahkan.'),
+            ),
           ),
-        ),
-      );
+        );
       Navigator.of(context).pop(true);
     } else {
       setState(() {

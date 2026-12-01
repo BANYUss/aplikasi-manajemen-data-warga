@@ -241,7 +241,15 @@ class WargaProvider extends ChangeNotifier {
 
     try {
       final created = await _service.create(payload);
-      await fetchList(refresh: true);
+
+      try {
+        await fetchList(refresh: true);
+      } catch (refreshError) {
+        if (kDebugMode) {
+          debugPrint('Gagal menyegarkan daftar warga pasca create: $refreshError');
+        }
+      }
+
       return WargaActionResult(
         success: true,
         message: 'Data warga berhasil ditambahkan.',
@@ -254,7 +262,10 @@ class WargaProvider extends ChangeNotifier {
         fieldErrors: e.fieldErrors,
         statusCode: e.statusCode,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Error tidak terduga saat create warga: $e');
+      }
       return const WargaActionResult(
         success: false,
         message: 'Gagal menyimpan data warga.',
@@ -274,7 +285,15 @@ class WargaProvider extends ChangeNotifier {
       if (_selectedDetail?.id == id) {
         _selectedDetail = updated;
       }
-      await fetchList(refresh: true);
+
+      try {
+        await fetchList(refresh: true);
+      } catch (refreshError) {
+        if (kDebugMode) {
+          debugPrint('Gagal menyegarkan daftar warga pasca update: $refreshError');
+        }
+      }
+
       return WargaActionResult(
         success: true,
         message: 'Data warga berhasil diperbarui.',
@@ -287,7 +306,10 @@ class WargaProvider extends ChangeNotifier {
         fieldErrors: e.fieldErrors,
         statusCode: e.statusCode,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Error tidak terduga saat update warga: $e');
+      }
       return const WargaActionResult(
         success: false,
         message: 'Gagal memperbarui data warga.',
@@ -308,7 +330,15 @@ class WargaProvider extends ChangeNotifier {
       if (_selectedDetail?.id == id) {
         _selectedDetail = null;
       }
-      await fetchList(refresh: true);
+
+      try {
+        await fetchList(refresh: true);
+      } catch (refreshError) {
+        if (kDebugMode) {
+          debugPrint('Gagal menyegarkan daftar warga pasca delete: $refreshError');
+        }
+      }
+
       return WargaActionResult(
         success: true,
         message: message,
@@ -319,7 +349,10 @@ class WargaProvider extends ChangeNotifier {
         message: e.message,
         statusCode: e.statusCode,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Error tidak terduga saat delete warga: $e');
+      }
       return const WargaActionResult(
         success: false,
         message: 'Gagal menghapus data warga.',

@@ -7,7 +7,9 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class WargaService
 {
@@ -72,21 +74,37 @@ class WargaService
     }
 
     /**
-     * Simpan data warga baru (mendukung upload foto_profil opsional).
+     * Simpan data warga baru (mendukung upload foto_profil opsional) dalam transaksi atomik.
      *
      * @param  array<string, mixed>  $data
      */
     public function create(array $data, ?UploadedFile $fotoProfil = null): Warga
     {
         unset($data['foto_profil']);
-
-        if ($fotoProfil !== null) {
-            $data['foto_profil'] = $fotoProfil->store('foto-profil', 'public');
+        if (isset($data['kartu_keluarga_id'])) {
+            $data['kartu_keluarga_id'] = (int) $data['kartu_keluarga_id'];
         }
 
-        $warga = Warga::create($data);
+        $uploadedPath = null;
 
-        return $warga->load('kartuKeluarga');
+        try {
+            return DB::transaction(function () use ($data, $fotoProfil, &$uploadedPath): Warga {
+                if ($fotoProfil !== null) {
+                    $uploadedPath = $fotoProfil->store('foto-profil', 'public');
+                    $data['foto_profil'] = $uploadedPath;
+                }
+
+                $warga = Warga::create($data);
+
+                return $warga->refresh()->load('kartuKeluarga');
+            });
+        } catch (Throwable $e) {
+            if ($uploadedPath !== null && Storage::disk('public')->exists($uploadedPath)) {
+                Storage::disk('public')->delete($uploadedPath);
+            }
+
+            throw $e;
+        }
     }
 
     /**
@@ -98,26 +116,44 @@ class WargaService
     }
 
     /**
-     * Perbarui data warga (termasuk perubahan kartu_keluarga_id & upload foto_profil baru).
+     * Perbarui data warga (termasuk perubahan kartu_keluarga_id & upload foto_profil baru) dalam transaksi atomik.
      *
      * @param  array<string, mixed>  $data
      */
     public function update(Warga $warga, array $data, ?UploadedFile $fotoProfil = null): Warga
     {
         unset($data['foto_profil']);
-
-        if ($fotoProfil !== null) {
-            $oldPhoto = $warga->foto_profil;
-            $data['foto_profil'] = $fotoProfil->store('foto-profil', 'public');
-
-            if ($oldPhoto && Storage::disk('public')->exists($oldPhoto)) {
-                Storage::disk('public')->delete($oldPhoto);
-            }
+        if (isset($data['kartu_keluarga_id'])) {
+            $data['kartu_keluarga_id'] = (int) $data['kartu_keluarga_id'];
         }
 
-        $warga->update($data);
+        $oldPhoto = $warga->foto_profil;
+        $uploadedPath = null;
 
-        return $warga->load('kartuKeluarga');
+        try {
+            $updated = DB::transaction(function () use ($warga, $data, $fotoProfil, &$uploadedPath): Warga {
+                if ($fotoProfil !== null) {
+                    $uploadedPath = $fotoProfil->store('foto-profil', 'public');
+                    $data['foto_profil'] = $uploadedPath;
+                }
+
+                $warga->update($data);
+
+                return $warga->refresh()->load('kartuKeluarga');
+            });
+        } catch (Throwable $e) {
+            if ($uploadedPath !== null && Storage::disk('public')->exists($uploadedPath)) {
+                Storage::disk('public')->delete($uploadedPath);
+            }
+
+            throw $e;
+        }
+
+        if ($uploadedPath !== null && $oldPhoto && Storage::disk('public')->exists($oldPhoto)) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
+
+        return $updated;
     }
 
     /**

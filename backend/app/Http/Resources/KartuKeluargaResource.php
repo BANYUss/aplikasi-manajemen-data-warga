@@ -13,7 +13,7 @@ class KartuKeluargaResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' => (int) $this->id,
             'nomor_kk' => $this->nomor_kk,
             'nama_kepala_keluarga' => $this->nama_kepala_keluarga,
             'alamat' => $this->alamat,

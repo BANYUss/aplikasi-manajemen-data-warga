@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../core/constants/app_constants.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_exception.dart';
+import '../core/utils/json_parsers.dart';
 import '../models/pagination_meta_model.dart';
 import '../models/warga_model.dart';
 
@@ -67,8 +68,8 @@ class WargaService {
       queryParameters: queryParams,
     );
 
-    final body = response.data;
-    if (body is! Map<String, dynamic>) {
+    final body = JsonParsers.asMap(response.data);
+    if (body == null) {
       throw const ApiException(
         message: 'Format respons daftar Data Warga tidak valid.',
       );
@@ -77,13 +78,14 @@ class WargaService {
     final rawData = body['data'];
     final items = rawData is List
         ? rawData
+            .map(JsonParsers.asMap)
             .whereType<Map<String, dynamic>>()
             .map(WargaModel.fromJson)
             .toList()
         : <WargaModel>[];
 
-    final rawMeta = body['meta'];
-    final meta = rawMeta is Map<String, dynamic>
+    final rawMeta = JsonParsers.asMap(body['meta']);
+    final meta = rawMeta != null
         ? PaginationMetaModel.fromJson(rawMeta)
         : PaginationMetaModel(
             currentPage: page,
@@ -97,14 +99,14 @@ class WargaService {
 
   Future<WargaModel> getDetail(int id) async {
     final response = await _apiClient.get('/warga/$id');
-    final body = response.data;
-    if (body is! Map<String, dynamic> ||
-        body['data'] is! Map<String, dynamic>) {
+    final body = JsonParsers.asMap(response.data);
+    final data = JsonParsers.asMap(body?['data']);
+    if (data == null) {
       throw const ApiException(
         message: 'Format respons detail Data Warga tidak valid.',
       );
     }
-    return WargaModel.fromJson(body['data'] as Map<String, dynamic>);
+    return WargaModel.fromJson(data);
   }
 
   Future<WargaModel> create(WargaPayload payload) async {
@@ -113,14 +115,14 @@ class WargaService {
       '/warga',
       data: formData,
     );
-    final body = response.data;
-    if (body is! Map<String, dynamic> ||
-        body['data'] is! Map<String, dynamic>) {
+    final body = JsonParsers.asMap(response.data);
+    final data = JsonParsers.asMap(body?['data']);
+    if (data == null) {
       throw const ApiException(
         message: 'Gagal memproses respons penyimpanan Data Warga.',
       );
     }
-    return WargaModel.fromJson(body['data'] as Map<String, dynamic>);
+    return WargaModel.fromJson(data);
   }
 
   Future<WargaModel> update(int id, WargaPayload payload) async {
@@ -129,20 +131,20 @@ class WargaService {
       '/warga/$id',
       data: formData,
     );
-    final body = response.data;
-    if (body is! Map<String, dynamic> ||
-        body['data'] is! Map<String, dynamic>) {
+    final body = JsonParsers.asMap(response.data);
+    final data = JsonParsers.asMap(body?['data']);
+    if (data == null) {
       throw const ApiException(
         message: 'Gagal memproses respons pembaruan Data Warga.',
       );
     }
-    return WargaModel.fromJson(body['data'] as Map<String, dynamic>);
+    return WargaModel.fromJson(data);
   }
 
   Future<String> delete(int id) async {
     final response = await _apiClient.delete('/warga/$id');
-    final body = response.data;
-    if (body is Map<String, dynamic> && body['message'] != null) {
+    final body = JsonParsers.asMap(response.data);
+    if (body != null && body['message'] != null) {
       return body['message'].toString();
     }
     return 'Data warga berhasil dihapus.';

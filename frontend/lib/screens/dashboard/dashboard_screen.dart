@@ -456,6 +456,25 @@ class _StatusCompositionCard extends StatelessWidget {
 
   final DashboardSummaryModel summary;
 
+  double _computeNiceInterval(int maxCount) {
+    if (maxCount <= 4) return 1;
+    if (maxCount <= 8) return 2;
+    if (maxCount <= 12) return 4;
+    if (maxCount <= 20) return 5;
+    final raw = (maxCount / 4).ceil();
+    final step = ((raw + 4) ~/ 5) * 5;
+    return step.toDouble();
+  }
+
+  double _computeNiceMaxY(int maxCount, double interval) {
+    final minSteps = 4;
+    final neededSteps = maxCount <= 0
+        ? minSteps
+        : (maxCount / interval).floor() + 1;
+    final steps = math.max(minSteps, neededSteps);
+    return steps * interval;
+  }
+
   @override
   Widget build(BuildContext context) {
     final total = summary.totalWarga;
@@ -465,8 +484,8 @@ class _StatusCompositionCard extends StatelessWidget {
       summary.totalPindah,
       summary.totalMeninggal,
     ].reduce(math.max);
-    final maxY = math.max<double>(4, (maxCount * 1.25).ceilToDouble());
-    final interval = math.max<double>(1, (maxY / 4).ceilToDouble());
+    final interval = _computeNiceInterval(maxCount);
+    final maxY = _computeNiceMaxY(maxCount, interval);
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -521,7 +540,8 @@ class _StatusCompositionCard extends StatelessWidget {
                         reservedSize: 32,
                         interval: interval,
                         getTitlesWidget: (value, meta) {
-                          if (value != value.roundToDouble()) {
+                          if (value != value.roundToDouble() ||
+                              (value % interval).abs() > 0.001) {
                             return const SizedBox.shrink();
                           }
                           return Text(

@@ -18,7 +18,11 @@ class StoreWargaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kartu_keluarga_id' => ['required', 'integer', 'exists:kartu_keluargas,id'],
+            'kartu_keluarga_id' => [
+                'required',
+                'integer',
+                Rule::exists('kartu_keluargas', 'id')->withoutTrashed(),
+            ],
             'nik' => ['required', 'digits:16', 'unique:wargas,nik'],
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'hubungan_keluarga' => ['required', 'string', Rule::in(['Kepala Keluarga', 'Istri', 'Anak', 'Lainnya'])],

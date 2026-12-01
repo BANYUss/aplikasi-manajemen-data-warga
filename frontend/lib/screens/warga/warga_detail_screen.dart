@@ -107,6 +107,21 @@ class _WargaDetailScreenState extends State<WargaDetailScreen> {
     }
   }
 
+  Future<void> _openPhotoPreview(WargaModel warga) async {
+    final photoUrl = warga.fotoProfilUrl?.trim();
+    if (photoUrl == null || photoUrl.isEmpty) return;
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.9),
+      builder: (_) => _PhotoPreviewDialog(
+        imageUrl: photoUrl,
+        title: warga.namaLengkap,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WargaProvider>();
@@ -139,7 +154,10 @@ class _WargaDetailScreenState extends State<WargaDetailScreen> {
           ],
         ],
       ),
-      body: _buildBody(provider, detail),
+      body: SafeArea(
+        top: false,
+        child: _buildBody(provider, detail),
+      ),
     );
   }
 
@@ -175,7 +193,7 @@ class _WargaDetailScreenState extends State<WargaDetailScreen> {
           context.read<WargaProvider>().fetchDetail(widget.wargaId),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           // Profile Header Card
           AppCard(
@@ -186,11 +204,43 @@ class _WargaDetailScreenState extends State<WargaDetailScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    WargaAvatar(
-                      name: detail.namaLengkap,
-                      imageUrl: detail.fotoProfilUrl,
-                      size: 68,
-                      borderRadius: 12,
+                    GestureDetector(
+                      onTap: detail.hasFotoProfil
+                          ? () => _openPhotoPreview(detail)
+                          : null,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          WargaAvatar(
+                            name: detail.namaLengkap,
+                            imageUrl: detail.fotoProfilUrl,
+                            size: 68,
+                            borderRadius: 12,
+                          ),
+                          if (detail.hasFotoProfil)
+                            Positioned(
+                              right: -4,
+                              bottom: -4,
+                              child: Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.surface,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.zoom_in,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -420,6 +470,113 @@ class _DetailField extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+class _PhotoPreviewDialog extends StatefulWidget {
+  const _PhotoPreviewDialog({
+    required this.imageUrl,
+    required this.title,
+  });
+
+  final String imageUrl;
+  final String title;
+
+  @override
+  State<_PhotoPreviewDialog> createState() => _PhotoPreviewDialogState();
+}
+
+class _PhotoPreviewDialogState extends State<_PhotoPreviewDialog> {
+  bool _isClosing = false;
+
+  void _close() {
+    if (_isClosing) return;
+    _isClosing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      insetPadding: EdgeInsets.zero,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _close,
+                    tooltip: 'Tutup',
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Image.network(
+                      widget.imageUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        );
+                      },
+                      errorBuilder: (_, _, _) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.broken_image_outlined,
+                            color: Colors.white70,
+                            size: 48,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Gagal memuat foto profil.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -25,7 +25,9 @@ class UpdateKartuKeluargaRequest extends FormRequest
             'nomor_kk' => [
                 'required',
                 'digits:16',
-                Rule::unique('kartu_keluargas', 'nomor_kk')->ignore($ignoreId),
+                Rule::unique('kartu_keluargas', 'nomor_kk')
+                    ->ignore($ignoreId)
+                    ->withoutTrashed(),
             ],
             'nama_kepala_keluarga' => ['required', 'string', 'max:150'],
             'alamat' => ['required', 'string'],

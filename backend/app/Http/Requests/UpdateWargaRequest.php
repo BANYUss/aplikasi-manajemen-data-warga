@@ -22,7 +22,11 @@ class UpdateWargaRequest extends FormRequest
         $ignoreId = $warga instanceof Warga ? $warga->id : $warga;
 
         return [
-            'kartu_keluarga_id' => ['required', 'integer', 'exists:kartu_keluargas,id'],
+            'kartu_keluarga_id' => [
+                'required',
+                'integer',
+                Rule::exists('kartu_keluargas', 'id')->withoutTrashed(),
+            ],
             'nik' => [
                 'required',
                 'digits:16',

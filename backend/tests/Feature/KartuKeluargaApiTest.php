@@ -68,12 +68,12 @@ class KartuKeluargaApiTest extends TestCase
             ->assertJsonPath('data.nama_kepala_keluarga', 'Ahmad Santoso Updated')
             ->assertJsonPath('data.rt', '002');
 
-        // Delete KK kosong
+        // Delete KK kosong (soft delete)
         $this->deleteJson("/api/kartu-keluarga/{$kkId}")
             ->assertStatus(200)
             ->assertJsonPath('status', true);
 
-        $this->assertDatabaseMissing('kartu_keluargas', ['id' => $kkId]);
+        $this->assertSoftDeleted('kartu_keluargas', ['id' => $kkId]);
     }
 
     public function test_validasi_nomor_kk_wajib_16_digit_dan_tidak_boleh_duplikat(): void
@@ -116,7 +116,7 @@ class KartuKeluargaApiTest extends TestCase
             'nomor_kk' => '3175000000000103',
         ]));
 
-        Warga::create([
+        $warga = Warga::create([
             'kartu_keluarga_id' => $kkBerpenghuni->id,
             'nik' => '3175000000002001',
             'nama_lengkap' => 'Anggota Keluarga Dummy',
@@ -132,14 +132,31 @@ class KartuKeluargaApiTest extends TestCase
             'tanggal_masuk' => '2024-01-10',
         ]);
 
-        // Tolak hapus KK yang masih punya warga aktif
+        // (a) Tolak hapus KK yang masih punya warga aktif (422)
         $this->deleteJson("/api/kartu-keluarga/{$kkBerpenghuni->id}")
             ->assertStatus(422)
             ->assertJsonPath('status', false);
 
-        $this->assertDatabaseHas('kartu_keluargas', ['id' => $kkBerpenghuni->id]);
+        $this->assertNotSoftDeleted('kartu_keluargas', ['id' => $kkBerpenghuni->id]);
 
-        // Hapus KK kosong berhasil
+        // (b) Setelah seluruh anggota di KK tersebut di-soft-delete (0 anggota aktif, meski ada warga trashed), KK berhasil dihapus (200)
+        $this->deleteJson("/api/warga/{$warga->id}")
+            ->assertStatus(200);
+        $this->assertSoftDeleted('wargas', ['id' => $warga->id]);
+
+        $this->deleteJson("/api/kartu-keluarga/{$kkBerpenghuni->id}")
+            ->assertStatus(200)
+            ->assertJsonPath('status', true);
+
+        $this->assertSoftDeleted('kartu_keluargas', ['id' => $kkBerpenghuni->id]);
+
+        // Nomor KK yang sudah di-soft-delete boleh digunakan kembali oleh KK aktif baru (withoutTrashed)
+        $this->postJson('/api/kartu-keluarga', $this->sampleKkPayload([
+            'nomor_kk' => '3175000000000103',
+            'nama_kepala_keluarga' => 'Kepala Keluarga Re-register',
+        ]))->assertStatus(201);
+
+        // Hapus KK yang sejak awal kosong tetap berhasil (200)
         $kkKosong = KartuKeluarga::create($this->sampleKkPayload([
             'nomor_kk' => '3175000000000104',
             'nama_kepala_keluarga' => 'Kepala Keluarga Kosong',
@@ -149,6 +166,6 @@ class KartuKeluargaApiTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('status', true);
 
-        $this->assertDatabaseMissing('kartu_keluargas', ['id' => $kkKosong->id]);
+        $this->assertSoftDeleted('kartu_keluargas', ['id' => $kkKosong->id]);
     }
 }

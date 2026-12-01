@@ -93,9 +93,13 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
     final filtered = _filteredOptions;
     final maxHeight = MediaQuery.of(context).size.height * 0.82;
 
-    return SizedBox(
-      height: maxHeight,
-      child: Column(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SizedBox(
+          height: maxHeight,
+          child: Column(
         children: [
           const SizedBox(height: 10),
           Container(
@@ -185,7 +189,7 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     itemCount: filtered.length + (widget.allowClear ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
@@ -299,6 +303,8 @@ class _KartuKeluargaPickerSheetState extends State<_KartuKeluargaPickerSheet> {
                   ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

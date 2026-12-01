@@ -186,6 +186,7 @@ class _WargaListScreenState extends State<WargaListScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<String>(
       context: context,
+      useSafeArea: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -276,6 +277,7 @@ class _WargaListScreenState extends State<WargaListScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<_PdfExportAction>(
       context: context,
+      useSafeArea: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -949,8 +951,9 @@ class _SimpleOptionSheetState extends State<_SimpleOptionSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1019,8 +1022,9 @@ class _PdfExportSheetState extends State<_PdfExportSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

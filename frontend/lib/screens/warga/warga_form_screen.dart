@@ -463,7 +463,10 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
       appBar: AppBar(
         title: Text(widget.title),
       ),
-      body: _buildBody(isSubmitting),
+      body: SafeArea(
+        top: false,
+        child: _buildBody(isSubmitting),
+      ),
     );
   }
 
@@ -492,7 +495,7 @@ class _WargaFormScaffoldState extends State<_WargaFormScaffold> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           if (_formErrorBanner != null) ...[
             Container(

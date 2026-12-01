@@ -75,7 +75,7 @@ class KartuKeluargaService
     }
 
     /**
-     * Hapus Kartu Keluarga dengan aturan Restrict apabila masih memiliki anggota warga.
+     * Hapus Kartu Keluarga (soft delete) dengan aturan Restrict apabila masih memiliki anggota warga aktif.
      */
     public function delete(KartuKeluarga $kartuKeluarga): void
     {
@@ -83,14 +83,6 @@ class KartuKeluargaService
         if ($activeWargaCount > 0) {
             throw new BusinessRuleException(
                 "Kartu Keluarga tidak dapat dihapus karena masih memiliki {$activeWargaCount} anggota keluarga terdaftar.",
-                422,
-            );
-        }
-
-        $archivedWargaCount = $kartuKeluarga->wargas()->onlyTrashed()->count();
-        if ($archivedWargaCount > 0) {
-            throw new BusinessRuleException(
-                "Kartu Keluarga tidak dapat dihapus karena masih memiliki {$archivedWargaCount} riwayat warga terarsip yang terhubung.",
                 422,
             );
         }

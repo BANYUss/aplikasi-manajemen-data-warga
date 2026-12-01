@@ -143,7 +143,10 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
           ],
         ],
       ),
-      body: _buildBody(provider, detail),
+      body: SafeArea(
+        top: false,
+        child: _buildBody(provider, detail),
+      ),
     );
   }
 
@@ -185,7 +188,7 @@ class _KartuKeluargaDetailScreenState extends State<KartuKeluargaDetailScreen> {
           .fetchDetail(widget.kartuKeluargaId),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           AppCard(
             padding: const EdgeInsets.all(16),

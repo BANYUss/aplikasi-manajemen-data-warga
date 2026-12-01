@@ -197,7 +197,7 @@ class AuthAndRbacTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('status', true);
 
-        $this->assertDatabaseMissing('kartu_keluargas', ['id' => $kkKosong->id]);
+        $this->assertSoftDeleted('kartu_keluargas', ['id' => $kkKosong->id]);
         $this->assertSoftDeleted('wargas', ['id' => $warga->id]);
     }
 }

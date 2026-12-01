@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreKartuKeluargaRequest extends FormRequest
 {
@@ -17,7 +18,11 @@ class StoreKartuKeluargaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nomor_kk' => ['required', 'digits:16', 'unique:kartu_keluargas,nomor_kk'],
+            'nomor_kk' => [
+                'required',
+                'digits:16',
+                Rule::unique('kartu_keluargas', 'nomor_kk')->withoutTrashed(),
+            ],
             'nama_kepala_keluarga' => ['required', 'string', 'max:150'],
             'alamat' => ['required', 'string'],
             'rt' => ['required', 'string', 'max:5'],

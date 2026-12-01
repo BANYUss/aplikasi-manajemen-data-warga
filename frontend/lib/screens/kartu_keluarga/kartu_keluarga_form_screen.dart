@@ -193,10 +193,12 @@ class _KartuKeluargaFormScaffoldState
       appBar: AppBar(
         title: Text(widget.title),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      body: SafeArea(
+        top: false,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             if (_formErrorBanner != null) ...[
               Container(
@@ -498,6 +500,7 @@ class _KartuKeluargaFormScaffoldState
                   : Text(widget.submitLabel),
             ),
           ],
+        ),
         ),
       ),
     );

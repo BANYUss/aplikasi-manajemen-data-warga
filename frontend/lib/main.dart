@@ -124,8 +124,45 @@ class _AuthGate extends StatelessWidget {
 
     switch (status) {
       case AuthStatus.initializing:
-        return const Scaffold(
-          body: AppLoadingView(message: 'Memeriksa sesi pengguna...'),
+        return Scaffold(
+          backgroundColor: AppColors.canvas,
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 2.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.2),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(17.5),
+                      child: Image.asset(
+                        'assets/images/app_logo.jpg',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const AppLoadingView(message: 'Memeriksa sesi pengguna...'),
+                ],
+              ),
+            ),
+          ),
         );
       case AuthStatus.authenticated:
         return const MainNavigationScreen();

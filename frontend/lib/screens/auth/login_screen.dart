@@ -166,29 +166,35 @@ class _LoginScreenState extends State<LoginScreen> {
                       Column(
                         children: [
                           Container(
-                            width: 74,
-                            height: 74,
-                            padding: const EdgeInsets.all(6),
+                            width: 76,
+                            height: 76,
                             decoration: BoxDecoration(
-                              color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2.5,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.14),
+                                  color: Colors.black.withValues(alpha: 0.18),
                                   blurRadius: 18,
                                   offset: const Offset(0, 6),
                                 ),
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(17.5),
                               child: Image.asset(
-                                'assets/images/app_logo.png',
+                                'assets/images/app_logo.jpg',
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.account_balance_outlined,
-                                  color: AppColors.primary,
-                                  size: 34,
+                                errorBuilder: (_, _, _) => Container(
+                                  color: Colors.white,
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.account_balance_outlined,
+                                    color: AppColors.primary,
+                                    size: 34,
+                                  ),
                                 ),
                               ),
                             ),

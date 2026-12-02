@@ -74,7 +74,7 @@ aplikasi-manajemen-data-warga/
 │   ├── ERD.md            # Diagram ERD (Mermaid) & penjelasan relasi database
 │   ├── API.md            # Dokumentasi lengkap seluruh endpoint REST API
 │   └── screenshots/      # Folder tangkapan layar aplikasi
-├── SPEC.md               # Spesifikasi awal proyek
+|
 └── README.md             # Dokumentasi utama & panduan setup
 ```
 
@@ -207,7 +207,6 @@ Konfigurasi containerization (`backend/Dockerfile`, `backend/docker/entrypoint.s
 
 ## Screenshot Aplikasi
 
-> Letakkan tangkapan layar aplikasi di folder `docs/screenshots/` sesuai nama file di bawah ini.
 
 | Halaman | Preview |
 | --- | --- |
@@ -224,4 +223,4 @@ Konfigurasi containerization (`backend/Dockerfile`, `backend/docker/entrypoint.s
 
 ## Video Demo
 
-- **Link Video Demo Aplikasi:** `[Tambahkan tautan Google Drive / YouTube / Loom demo aplikasi di sini]`
+- **Link Video Demo Aplikasi:** [Tonton Video Demo Aplikasi (Google Drive)](https://drive.google.com/file/d/1txMzPhNEtQZ7dtjens8jHdrHiI-LyA8C/view?usp=drivesdk)

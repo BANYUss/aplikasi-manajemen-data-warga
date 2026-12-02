@@ -10,8 +10,19 @@ desktop.ini
 *.swo
 *~
 
-# Logs & Environment
-*.log
+# Credentials, Certificates & Environment
 .env
+.env.local
+.env.production
 .env.*
 !.env.example
+*.key
+*.pem
+*.jks
+*.keystore
+key.properties
+
+# Logs & Build Outputs
+*.log
+*.apk
+*.aab

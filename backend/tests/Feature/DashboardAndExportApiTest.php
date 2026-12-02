@@ -290,4 +290,14 @@ class DashboardAndExportApiTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['openapi', 'info', 'paths']);
     }
+
+    public function test_database_seeder_bersifat_idempotent(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('kartu_keluargas', 6);
+        $this->assertDatabaseCount('wargas', 15);
+    }
 }

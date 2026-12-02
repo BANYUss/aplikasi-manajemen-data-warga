@@ -1,0 +1,31 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cross-Origin Resource Sharing (CORS) Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Mengizinkan akses REST API dan media publik dari aplikasi mobile Flutter
+    | serta klien pengujian API.
+    |
+    */
+
+    'paths' => ['api/*', 'sanctum/csrf-cookie', 'storage/*'],
+
+    'allowed_methods' => ['*'],
+
+    'allowed_origins' => ['*'],
+
+    'allowed_origins_patterns' => [],
+
+    'allowed_headers' => ['*'],
+
+    'exposed_headers' => ['Content-Disposition'],
+
+    'max_age' => 0,
+
+    'supports_credentials' => false,
+
+];

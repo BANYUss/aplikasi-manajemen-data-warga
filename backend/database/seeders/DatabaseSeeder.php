@@ -15,100 +15,116 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Demo (Admin & Petugas)
-        User::query()->create([
-            'name' => 'Admin Efea',
-            'email' => 'admin@efea.test',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        // 1. Akun Demo (Admin & Petugas) — idempotent agar aman dijalankan ulang
+        User::query()->firstOrCreate(
+            ['email' => 'admin@efea.test'],
+            [
+                'name' => 'Admin Efea',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ],
+        );
 
-        User::query()->create([
-            'name' => 'Petugas Efea',
-            'email' => 'petugas@efea.test',
-            'password' => Hash::make('password'),
-            'role' => 'petugas',
-        ]);
+        User::query()->firstOrCreate(
+            ['email' => 'petugas@efea.test'],
+            [
+                'name' => 'Petugas Efea',
+                'password' => Hash::make('password'),
+                'role' => 'petugas',
+            ],
+        );
 
         // 2. 6 Kartu Keluarga Dummy (5 KK berpenghuni + 1 KK kosong untuk pengujian hapus KK)
-        $kk1 = KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000001',
-            'nama_kepala_keluarga' => 'Budi Santoso',
-            'alamat' => 'Jl. Melati Contoh No. 10',
-            'rt' => '001',
-            'rw' => '002',
-            'kelurahan' => 'Cempaka Contoh',
-            'kecamatan' => 'Matraman Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13110',
-        ]);
+        $kk1 = KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000001'],
+            [
+                'nama_kepala_keluarga' => 'Budi Santoso',
+                'alamat' => 'Jl. Melati Contoh No. 10',
+                'rt' => '001',
+                'rw' => '002',
+                'kelurahan' => 'Cempaka Contoh',
+                'kecamatan' => 'Matraman Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13110',
+            ],
+        );
 
-        $kk2 = KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000002',
-            'nama_kepala_keluarga' => 'Ahmad Fauzi',
-            'alamat' => 'Jl. Kenanga Contoh No. 24',
-            'rt' => '002',
-            'rw' => '002',
-            'kelurahan' => 'Cempaka Contoh',
-            'kecamatan' => 'Matraman Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13110',
-        ]);
+        $kk2 = KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000002'],
+            [
+                'nama_kepala_keluarga' => 'Ahmad Fauzi',
+                'alamat' => 'Jl. Kenanga Contoh No. 24',
+                'rt' => '002',
+                'rw' => '002',
+                'kelurahan' => 'Cempaka Contoh',
+                'kecamatan' => 'Matraman Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13110',
+            ],
+        );
 
-        $kk3 = KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000003',
-            'nama_kepala_keluarga' => 'Hendra Wijaya',
-            'alamat' => 'Jl. Flamboyan Contoh No. 7',
-            'rt' => '003',
-            'rw' => '004',
-            'kelurahan' => 'Utan Kayu Contoh',
-            'kecamatan' => 'Matraman Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13120',
-        ]);
+        $kk3 = KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000003'],
+            [
+                'nama_kepala_keluarga' => 'Hendra Wijaya',
+                'alamat' => 'Jl. Flamboyan Contoh No. 7',
+                'rt' => '003',
+                'rw' => '004',
+                'kelurahan' => 'Utan Kayu Contoh',
+                'kecamatan' => 'Matraman Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13120',
+            ],
+        );
 
-        $kk4 = KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000004',
-            'nama_kepala_keluarga' => 'Dedi Kurniawan',
-            'alamat' => 'Jl. Anggrek Contoh Blok B No. 5',
-            'rt' => '004',
-            'rw' => '005',
-            'kelurahan' => 'Rawamangun Contoh',
-            'kecamatan' => 'Pulo Gadung Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13220',
-        ]);
+        $kk4 = KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000004'],
+            [
+                'nama_kepala_keluarga' => 'Dedi Kurniawan',
+                'alamat' => 'Jl. Anggrek Contoh Blok B No. 5',
+                'rt' => '004',
+                'rw' => '005',
+                'kelurahan' => 'Rawamangun Contoh',
+                'kecamatan' => 'Pulo Gadung Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13220',
+            ],
+        );
 
-        $kk5 = KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000005',
-            'nama_kepala_keluarga' => 'Rina Marlina',
-            'alamat' => 'Jl. Dahlia Contoh No. 18',
-            'rt' => '005',
-            'rw' => '003',
-            'kelurahan' => 'Kayu Putih Contoh',
-            'kecamatan' => 'Pulo Gadung Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13210',
-        ]);
+        $kk5 = KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000005'],
+            [
+                'nama_kepala_keluarga' => 'Rina Marlina',
+                'alamat' => 'Jl. Dahlia Contoh No. 18',
+                'rt' => '005',
+                'rw' => '003',
+                'kelurahan' => 'Kayu Putih Contoh',
+                'kecamatan' => 'Pulo Gadung Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13210',
+            ],
+        );
 
         // KK ke-6 sengaja kosong tanpa warga untuk pengujian fitur hapus KK
-        KartuKeluarga::query()->create([
-            'nomor_kk' => '3175000000000006',
-            'nama_kepala_keluarga' => 'Slamet Raharjo',
-            'alamat' => 'Jl. Cendana Contoh No. 99',
-            'rt' => '006',
-            'rw' => '003',
-            'kelurahan' => 'Kayu Putih Contoh',
-            'kecamatan' => 'Pulo Gadung Contoh',
-            'kota_kabupaten' => 'Jakarta Timur',
-            'provinsi' => 'DKI Jakarta',
-            'kode_pos' => '13210',
-        ]);
+        KartuKeluarga::withTrashed()->firstOrCreate(
+            ['nomor_kk' => '3175000000000006'],
+            [
+                'nama_kepala_keluarga' => 'Slamet Raharjo',
+                'alamat' => 'Jl. Cendana Contoh No. 99',
+                'rt' => '006',
+                'rw' => '003',
+                'kelurahan' => 'Kayu Putih Contoh',
+                'kecamatan' => 'Pulo Gadung Contoh',
+                'kota_kabupaten' => 'Jakarta Timur',
+                'provinsi' => 'DKI Jakarta',
+                'kode_pos' => '13210',
+            ],
+        );
 
         // 3. 15 Warga Dummy pada 5 KK (8 Laki-laki, 7 Perempuan; 11 Aktif, 2 Pindah, 2 Meninggal)
         $wargas = [
@@ -379,7 +395,10 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($wargas as $warga) {
-            Warga::query()->create($warga);
+            Warga::withTrashed()->firstOrCreate(
+                ['nik' => $warga['nik']],
+                $warga,
+            );
         }
     }
 }

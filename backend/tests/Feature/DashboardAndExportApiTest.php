@@ -143,7 +143,119 @@ class DashboardAndExportApiTest extends TestCase
                 'total_aktif' => 2,
                 'total_pindah' => 1,
                 'total_meninggal' => 1,
+                'recent_activities' => [],
             ]);
+
+        // Alias /api/dashboard/summary mengembalikan struktur identik
+        $this->getJson('/api/dashboard/summary')
+            ->assertStatus(200)
+            ->assertJsonPath('data.total_kk', 2)
+            ->assertJsonPath('data.total_warga', 4);
+    }
+
+    public function test_activity_log_tercatat_otomatis_saat_crud_kk_dan_warga(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Audit Dummy',
+            'role' => 'admin',
+        ]);
+        Sanctum::actingAs($admin);
+
+        // 1. Create KK
+        $kkCreate = $this->postJson('/api/kartu-keluarga', [
+            'nomor_kk' => '3175000000000901',
+            'nama_kepala_keluarga' => 'Andi Wijaya',
+            'alamat' => 'Jl. Audit Log No. 1',
+            'rt' => '001',
+            'rw' => '002',
+            'kelurahan' => 'Klender',
+            'kecamatan' => 'Duren Sawit',
+            'kota_kabupaten' => 'Jakarta Timur',
+            'provinsi' => 'DKI Jakarta',
+            'kode_pos' => '13470',
+        ])->assertStatus(201);
+        $kkId = $kkCreate->json('data.id');
+
+        // 2. Update KK
+        $this->putJson("/api/kartu-keluarga/{$kkId}", [
+            'nomor_kk' => '3175000000000901',
+            'nama_kepala_keluarga' => 'Andi Wijaya Updated',
+            'alamat' => 'Jl. Audit Log No. 2',
+            'rt' => '001',
+            'rw' => '002',
+            'kelurahan' => 'Klender',
+            'kecamatan' => 'Duren Sawit',
+            'kota_kabupaten' => 'Jakarta Timur',
+            'provinsi' => 'DKI Jakarta',
+            'kode_pos' => '13470',
+        ])->assertStatus(200);
+
+        // 3. Create Warga
+        $wargaCreate = $this->postJson('/api/warga', [
+            'kartu_keluarga_id' => $kkId,
+            'nik' => '3175000000009001',
+            'nama_lengkap' => 'Andi Wijaya',
+            'hubungan_keluarga' => 'Kepala Keluarga',
+            'jenis_kelamin' => 'Laki-laki',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '1990-01-10',
+            'agama' => 'Islam',
+            'status_perkawinan' => 'Kawin',
+            'pendidikan' => 'S1',
+            'pekerjaan' => 'Karyawan',
+            'status_warga' => 'Aktif',
+            'tanggal_masuk' => '2024-01-01',
+        ])->assertStatus(201);
+        $wargaId = $wargaCreate->json('data.id');
+
+        // 4. Update Warga
+        $this->putJson("/api/warga/{$wargaId}", [
+            'kartu_keluarga_id' => $kkId,
+            'nik' => '3175000000009001',
+            'nama_lengkap' => 'Andi Wijaya Senior',
+            'hubungan_keluarga' => 'Kepala Keluarga',
+            'jenis_kelamin' => 'Laki-laki',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '1990-01-10',
+            'agama' => 'Islam',
+            'status_perkawinan' => 'Kawin',
+            'pendidikan' => 'S1',
+            'pekerjaan' => 'Wiraswasta',
+            'status_warga' => 'Aktif',
+            'tanggal_masuk' => '2024-01-01',
+        ])->assertStatus(200);
+
+        // 5. Delete Warga
+        $this->deleteJson("/api/warga/{$wargaId}")->assertStatus(200);
+
+        // 6. Delete KK
+        $this->deleteJson("/api/kartu-keluarga/{$kkId}")->assertStatus(200);
+
+        $this->assertDatabaseCount('activity_logs', 6);
+
+        // Cek recent_activities di /api/dashboard/summary (urut terbaru dulu)
+        $summaryResponse = $this->getJson('/api/dashboard/summary')
+            ->assertStatus(200)
+            ->assertJsonCount(6, 'data.recent_activities')
+            ->assertJsonPath('data.recent_activities.0.action', 'deleted')
+            ->assertJsonPath('data.recent_activities.0.entity_type', 'kartu_keluarga')
+            ->assertJsonPath('data.recent_activities.0.user_name', 'Admin Audit Dummy')
+            ->assertJsonPath('data.recent_activities.0.user_role', 'admin')
+            ->assertJsonPath('data.recent_activities.1.action', 'deleted')
+            ->assertJsonPath('data.recent_activities.1.entity_type', 'warga');
+
+        $this->assertStringContainsString(
+            '3175000000000901',
+            (string) $summaryResponse->json('data.recent_activities.0.description'),
+        );
+
+        // Cek endpoint paginated /api/activity-logs
+        $this->getJson('/api/activity-logs?per_page=4')
+            ->assertStatus(200)
+            ->assertJsonPath('status', true)
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('meta.total', 6)
+            ->assertJsonPath('meta.last_page', 2);
     }
 
     public function test_export_pdf_mengembalikan_status_200_dan_content_type_application_pdf(): void

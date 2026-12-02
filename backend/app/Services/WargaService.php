@@ -13,6 +13,9 @@ use Throwable;
 
 class WargaService
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogService,
+    ) {}
     /**
      * Bangun query daftar warga dengan eager loading kartuKeluarga & filter aktif.
      *
@@ -96,6 +99,13 @@ class WargaService
 
                 $warga = Warga::create($data);
 
+                $this->activityLogService->record(
+                    action: 'created',
+                    entityType: 'warga',
+                    entityId: (int) $warga->id,
+                    description: "Menambahkan data warga {$warga->nama_lengkap}",
+                );
+
                 return $warga->refresh()->load('kartuKeluarga');
             });
         } catch (Throwable $e) {
@@ -139,6 +149,13 @@ class WargaService
 
                 $warga->update($data);
 
+                $this->activityLogService->record(
+                    action: 'updated',
+                    entityType: 'warga',
+                    entityId: (int) $warga->id,
+                    description: "Memperbarui data warga {$warga->nama_lengkap}",
+                );
+
                 return $warga->refresh()->load('kartuKeluarga');
             });
         } catch (Throwable $e) {
@@ -161,6 +178,18 @@ class WargaService
      */
     public function delete(Warga $warga): void
     {
-        $warga->delete();
+        $id = (int) $warga->id;
+        $namaLengkap = $warga->nama_lengkap;
+
+        DB::transaction(function () use ($warga, $id, $namaLengkap): void {
+            $warga->delete();
+
+            $this->activityLogService->record(
+                action: 'deleted',
+                entityType: 'warga',
+                entityId: $id,
+                description: "Menghapus data warga {$namaLengkap}",
+            );
+        });
     }
 }

@@ -61,6 +61,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     warga.reset();
   }
 
+  void _selectTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+    if (index == 0) {
+      context.read<DashboardProvider>().fetchSummary(silent: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -103,10 +112,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          DashboardScreen(),
-          KartuKeluargaListScreen(),
-          WargaListScreen(),
+        children: [
+          DashboardScreen(
+            onNavigateToWarga: () => _selectTab(2),
+          ),
+          const KartuKeluargaListScreen(),
+          const WargaListScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -117,14 +128,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
         child: NavigationBar(
           selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-            if (index == 0) {
-              context.read<DashboardProvider>().fetchSummary(silent: true);
-            }
-          },
+          onDestinationSelected: _selectTab,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.dashboard_outlined),

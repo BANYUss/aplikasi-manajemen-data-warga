@@ -34,6 +34,66 @@ class AppFormatters {
     final cleanRw = rw.trim();
     return 'RT $cleanRt / RW $cleanRw';
   }
+
+  static String greetingByTime([DateTime? dateTime]) {
+    final hour = (dateTime ?? DateTime.now()).hour;
+    if (hour >= 4 && hour < 11) return 'Selamat Pagi';
+    if (hour >= 11 && hour < 15) return 'Selamat Siang';
+    if (hour >= 15 && hour < 18) return 'Selamat Sore';
+    return 'Selamat Malam';
+  }
+
+  static String formatIndonesianFullDate(DateTime date) {
+    const days = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
+    ];
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    final dayName = days[(date.weekday - 1).clamp(0, 6)];
+    final monthName = months[(date.month - 1).clamp(0, 11)];
+    return '$dayName, ${date.day} $monthName ${date.year}';
+  }
+
+  static String formatRelativeTime(DateTime? timestamp) {
+    if (timestamp == null) return '-';
+    final now = DateTime.now();
+    final diff = now.difference(timestamp);
+
+    if (diff.isNegative || diff.inSeconds < 60) {
+      return 'Baru saja';
+    }
+    if (diff.inMinutes < 60) {
+      return '${diff.inMinutes} menit lalu';
+    }
+    if (diff.inHours < 24) {
+      return '${diff.inHours} jam lalu';
+    }
+    if (diff.inDays == 1) {
+      return 'Kemarin';
+    }
+    if (diff.inDays < 7) {
+      return '${diff.inDays} hari lalu';
+    }
+    return DateFormat('dd/MM/yyyy').format(timestamp);
+  }
 }
 
 class AppValidators {

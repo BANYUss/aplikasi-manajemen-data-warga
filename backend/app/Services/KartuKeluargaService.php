@@ -6,9 +6,13 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\KartuKeluarga;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class KartuKeluargaService
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogService,
+    ) {}
     /**
      * Ambil daftar Kartu Keluarga (mendukung pencarian, pagination, atau mode all=true untuk dropdown).
      *
@@ -45,10 +49,19 @@ class KartuKeluargaService
      */
     public function create(array $data): KartuKeluarga
     {
-        $kartuKeluarga = KartuKeluarga::create($data);
-        $kartuKeluarga->loadCount('wargas');
+        return DB::transaction(function () use ($data): KartuKeluarga {
+            $kartuKeluarga = KartuKeluarga::create($data);
+            $kartuKeluarga->loadCount('wargas');
 
-        return $kartuKeluarga;
+            $this->activityLogService->record(
+                action: 'created',
+                entityType: 'kartu_keluarga',
+                entityId: (int) $kartuKeluarga->id,
+                description: "Menambahkan Kartu Keluarga {$kartuKeluarga->nomor_kk} ({$kartuKeluarga->nama_kepala_keluarga})",
+            );
+
+            return $kartuKeluarga;
+        });
     }
 
     /**
@@ -68,10 +81,19 @@ class KartuKeluargaService
      */
     public function update(KartuKeluarga $kartuKeluarga, array $data): KartuKeluarga
     {
-        $kartuKeluarga->update($data);
-        $kartuKeluarga->loadCount('wargas');
+        return DB::transaction(function () use ($kartuKeluarga, $data): KartuKeluarga {
+            $kartuKeluarga->update($data);
+            $kartuKeluarga->loadCount('wargas');
 
-        return $kartuKeluarga;
+            $this->activityLogService->record(
+                action: 'updated',
+                entityType: 'kartu_keluarga',
+                entityId: (int) $kartuKeluarga->id,
+                description: "Memperbarui Kartu Keluarga {$kartuKeluarga->nomor_kk} ({$kartuKeluarga->nama_kepala_keluarga})",
+            );
+
+            return $kartuKeluarga;
+        });
     }
 
     /**
@@ -87,6 +109,19 @@ class KartuKeluargaService
             );
         }
 
-        $kartuKeluarga->delete();
+        $id = (int) $kartuKeluarga->id;
+        $nomorKk = $kartuKeluarga->nomor_kk;
+        $namaKepala = $kartuKeluarga->nama_kepala_keluarga;
+
+        DB::transaction(function () use ($kartuKeluarga, $id, $nomorKk, $namaKepala): void {
+            $kartuKeluarga->delete();
+
+            $this->activityLogService->record(
+                action: 'deleted',
+                entityType: 'kartu_keluarga',
+                entityId: $id,
+                description: "Menghapus Kartu Keluarga {$nomorKk} ({$namaKepala})",
+            );
+        });
     }
 }

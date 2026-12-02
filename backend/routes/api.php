@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\KartuKeluargaController;
@@ -13,8 +14,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Dashboard
+    // Dashboard & Activity Logs
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/summary', [DashboardController::class, 'index']);
+    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
 
     // Kartu Keluarga (Master Data)
     Route::get('/kartu-keluarga', [KartuKeluargaController::class, 'index']);

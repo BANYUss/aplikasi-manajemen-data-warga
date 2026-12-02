@@ -2,15 +2,20 @@
 
 namespace App\Services;
 
+use App\Http\Resources\ActivityLogResource;
 use App\Models\KartuKeluarga;
 use App\Models\Warga;
 
 class DashboardService
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogService,
+    ) {}
+
     /**
-     * Hitung seluruh ringkasan data kependudukan langsung dari database.
+     * Hitung seluruh ringkasan data kependudukan langsung dari database + aktivitas terbaru.
      *
-     * @return array<string, int>
+     * @return array<string, mixed>
      */
     public function getSummary(): array
     {
@@ -27,6 +32,10 @@ class DashboardService
             ")
             ->first();
 
+        $recentActivities = ActivityLogResource::collection(
+            $this->activityLogService->recent(8),
+        )->resolve();
+
         return [
             'total_kk' => (int) $totalKk,
             'total_warga' => (int) ($wargaStats->total_warga ?? 0),
@@ -35,6 +44,7 @@ class DashboardService
             'total_aktif' => (int) ($wargaStats->total_aktif ?? 0),
             'total_pindah' => (int) ($wargaStats->total_pindah ?? 0),
             'total_meninggal' => (int) ($wargaStats->total_meninggal ?? 0),
+            'recent_activities' => $recentActivities,
         ];
     }
 }

@@ -4,7 +4,8 @@ class AppConstants {
   static const String appName = 'Manajemen Data Warga';
   static const String appSubtitle = 'Sistem Administrasi Kependudukan';
 
-  static const String defaultBaseUrl = 'http://10.0.2.2:8000/api';
+  static const String defaultBaseUrl =
+      'https://aplikasi-manajemen-data-warga-production.up.railway.app/api';
 
   // SharedPreferences keys
   static const String tokenKey = 'auth_token';

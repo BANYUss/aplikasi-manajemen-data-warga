@@ -14,9 +14,9 @@ class ApiClient {
     _dio = Dio(
       BaseOptions(
         baseUrl: currentBaseUrl,
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 20),
-        sendTimeout: const Duration(seconds: 15),
+        connectTimeout: const Duration(seconds: 45),
+        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 45),
         headers: const {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
@@ -122,7 +122,7 @@ class ApiClient {
         options: Options(
           responseType: ResponseType.bytes,
           headers: {'Accept': acceptHeader},
-          receiveTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 60),
         ),
       );
     } on DioException catch (e) {

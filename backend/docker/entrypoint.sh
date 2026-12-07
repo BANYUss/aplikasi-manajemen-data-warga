@@ -12,8 +12,8 @@ mkdir -p \
   storage/logs \
   bootstrap/cache
 
-# Ensure storage symlink exists for public profile photos
-php artisan storage:link || true
+# Recreate storage symlink cleanly for public profile photos
+rm -rf public/storage && php artisan storage:link
 
 # Cache configuration and routes for production performance
 php artisan config:cache

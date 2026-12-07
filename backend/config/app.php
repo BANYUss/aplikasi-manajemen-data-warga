@@ -41,6 +41,8 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'public_api_docs' => (bool) env('PUBLIC_API_DOCS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

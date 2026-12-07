@@ -27,7 +27,9 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::define('viewApiDocs', function (?User $user = null): bool {
-            return app()->environment(['local', 'testing']) || ($user?->isAdmin() ?? false);
+            return (bool) config('app.public_api_docs', false)
+                || app()->environment(['local', 'testing'])
+                || ($user?->isAdmin() ?? false);
         });
     }
 }

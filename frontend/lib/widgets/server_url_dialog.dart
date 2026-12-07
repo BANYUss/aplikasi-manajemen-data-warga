@@ -107,7 +107,7 @@ class _ServerUrlDialogState extends State<ServerUrlDialog> {
                 child: TextButton.icon(
                   onPressed: _useDefaultUrl,
                   icon: const Icon(Icons.restore, size: 16),
-                  label: const Text('Gunakan Default Emulator'),
+                  label: const Text('Gunakan URL Default'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
